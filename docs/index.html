@@ -154,9 +154,46 @@
   .modal-actions .btn { margin: 0; }
 
   [hidden] { display: none !important; }
+
+  /* ===== dark mode ===== */
+  .theme-toggle {
+    position: fixed; top: 10px; left: 10px; z-index: 60;
+    width: 44px; height: 44px; padding: 0; line-height: 1;
+    font-size: 20px; border-radius: 50%;
+    background: #fff; color: #0F6B31;
+    border: 1px solid #bfe3cc; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(6, 32, 15, .18);
+  }
+  .theme-toggle:active { transform: scale(.96); }
+  html[data-theme="dark"] body { background: #06200f; color: #e8f0ea; }
+  html[data-theme="dark"] .card { background: #0d1a12; }
+  html[data-theme="dark"] .brand h1 { color: #8fe0a8; }
+  html[data-theme="dark"] .brand-sub { color: #9fb3a6; }
+  html[data-theme="dark"] .brand-sep { background: #2b4234; }
+  html[data-theme="dark"] .logo-uber { filter: invert(1) brightness(1.6); }
+  html[data-theme="dark"] .theme-toggle { background: #16281d; color: #8fe0a8; border-color: #2b4234; box-shadow: none; }
+  html[data-theme="dark"] .field-label { color: #a8bdb0; }
+  html[data-theme="dark"] input[type="text"], html[data-theme="dark"] input[type="tel"] {
+    background: #12241a; color: #e8f0ea; border-color: #2b4234;
+  }
+  html[data-theme="dark"] .btn-secondary { background: #12241a; color: #8fe0a8; border-color: #2b4234; }
+  html[data-theme="dark"] .btn-primary { background: #17A24A; color: #04200e; }
+  html[data-theme="dark"] .terms-scroll { background: #101f16; border-color: #2b4234; }
+  html[data-theme="dark"] .term-group { background: #16281d; border-color: #2b4234; }
+  html[data-theme="dark"] .term-group h3 { color: #8fe0a8; border-bottom-color: #2b4234; }
+  html[data-theme="dark"] .term-line { color: #d7e5db; }
+  html[data-theme="dark"] .term-label { color: #e8f0ea; }
+  html[data-theme="dark"] .term-text { color: #c8d8cd; }
+  html[data-theme="dark"] .hint, html[data-theme="dark"] .msg { color: #9fb3a6; }
+  html[data-theme="dark"] .check.is-locked span { color: #7d9186; }
+  html[data-theme="dark"] .done p, html[data-theme="dark"] .modal-card p { color: #c8d8cd; }
+  html[data-theme="dark"] .modal-card { background: #0d1a12; }
+  html[data-theme="dark"] .modal-card h2 { color: #8fe0a8; }
+  html[data-theme="dark"] .error { color: #ff9d95; }
 </style>
 </head>
 <body>
+<button id="themeToggle" class="theme-toggle" type="button" aria-label="تبديل الوضع الليلي" title="الوضع الليلي / الفاتح">🌙</button>
 <main class="card">
   <header class="brand">
     <div class="brand-logos">
@@ -230,6 +267,32 @@
 (function () {
   // عنوان الـ Apps Script web app (نفس الـ deployment الشغال).
   var API = 'https://script.google.com/macros/s/AKfycbzBwDyooRAsO-MI-iB4eRYBPw5GB1xQGdEPHcfYho04JtWbmhdO4WUDr71q0kqGWTvw/exec';
+
+  // ===== dark / light mode =====
+  var THEME_KEY = 'uberx-theme';
+  var themeBtn = document.getElementById('themeToggle');
+
+  function applyTheme(mode) {
+    if (mode === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      themeBtn.textContent = '☀️';
+      themeBtn.setAttribute('aria-label', 'التبديل إلى الوضع الفاتح');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      themeBtn.textContent = '🌙';
+      themeBtn.setAttribute('aria-label', 'التبديل إلى الوضع الليلي');
+    }
+  }
+
+  var savedTheme = 'light';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) { savedTheme = 'light'; }
+  applyTheme(savedTheme);
+
+  themeBtn.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  });
 
   var form = document.getElementById('form');
   var nameEl = document.getElementById('name');
