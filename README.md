@@ -16,7 +16,7 @@
 
 | إيه | الرابط |
 | --- | --- |
-| الفورم (اللي يتبعت للناس) | `PAGES_URL` |
+| الفورم (اللي يتبعت للناس) | https://saadahmedfood.github.io/uberx-intake-form/ |
 | الـ API (Apps Script web app) | https://script.google.com/macros/s/AKfycbzBwDyooRAsO-MI-iB4eRYBPw5GB1xQGdEPHcfYho04JtWbmhdO4WUDr71q0kqGWTvw/exec |
 | Deployment ID | `AKfycbzBwDyooRAsO-MI-iB4eRYBPw5GB1xQGdEPHcfYho04JtWbmhdO4WUDr71q0kqGWTvw` |
 | مشروع Apps Script | https://script.google.com/u/0/home/projects/1qopUC_xK_YgvaYOffD22i27wCfXGu9aBwWxX_kb52WjcRtPO27XFYWcM/edit |
@@ -106,6 +106,8 @@ Apps Script web apps مش بيبعتوا هيدرز CORS، فالمتصفح مش
 - **JSONP** لقراءة الشروط (سكريبت بيتحمّل من `/exec?action=terms&callback=…`).
 - **POST بسيط** (`text/plain`، من غير preflight) للتسجيل. لو المتصفح قرا الرد، خلاص.
 - **فورم مخفي في iframe** كخطة بديلة: نفس الـ POST بالـ form-encoded ومعاه `iframe=1`، والسيرفر بيرجّع صفحة صغيرة بتبعت النتيجة بـ `postMessage` للأب.
+
+اللي اتجرّب فعلاً على الصفحة المنشورة: الـ JSONP بيرجّع الشروط، والـ POST البسيط بيرجّع الرد مقروء من دومين GitHub Pages. اتأكدت بطلب ناقص رجّع `missing_fields` من غير ما يكتب سطر. الخطة البديلة بالـ iframe موجودة في الصفحة ومش محتاجة.
 
 الاتنين بيوصلوا لنفس `submit_()` على السيرفر، فالحفظ والتحقق واحد.
 
