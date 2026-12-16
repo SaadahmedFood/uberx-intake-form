@@ -50,22 +50,45 @@
     .brand h1 { font-size: 19px; margin-top: 13px; }
   }
 
-  .field { margin-bottom: 16px; }
-  .field-label { display: block; margin: 0 0 6px; font-size: 15px; color: #3d434f; }
-  input[type="text"], input[type="tel"] {
+  .field { margin-bottom: 15px; }
+  .field-label { display: block; margin: 0 0 7px; font-size: 14.5px; color: #5b6472; }
+  input[type="text"], input[type="tel"], select {
     width: 100%;
-    padding: 13px 12px;
+    padding: 14px 14px;
     font-size: 17px;
     font-family: inherit;
     color: #16181d;
-    background: #fff;
-    border: 1px solid #c9ced8;
-    border-radius: 10px;
+    background-color: #fbfcfd;
+    border: 1px solid #e3e7ef;
+    border-radius: 12px;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
   }
-  input[type="text"]:focus, input[type="tel"]:focus {
-    outline: 2px solid #1AAB4E;
-    outline-offset: 1px;
+  input[type="text"]::placeholder, input[type="tel"]::placeholder { color: #9aa3b2; }
+  input[type="text"]:focus, input[type="tel"]:focus, select:focus {
+    outline: none;
+    background-color: #fff;
     border-color: #1AAB4E;
+    box-shadow: 0 0 0 3px rgba(26, 171, 78, .14);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F6B31' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 14px center;
+    background-size: 18px;
+    padding-left: 44px;
+    cursor: pointer;
+  }
+  .service-note {
+    margin: 10px 2px 2px;
+    padding: 12px 14px;
+    font-size: 15px;
+    line-height: 1.85;
+    color: #7a4a00;
+    background-color: #fff8e8;
+    border: 1px solid #f2dcae;
+    border-radius: 12px;
   }
 
   .btn {
@@ -199,9 +222,16 @@
   html[data-theme="dark"] .logo-uber { filter: invert(1) brightness(1.6); }
   html[data-theme="dark"] .theme-toggle { background: #16281d; color: #8fe0a8; border-color: #2b4234; box-shadow: none; }
   html[data-theme="dark"] .field-label { color: #a8bdb0; }
-  html[data-theme="dark"] input[type="text"], html[data-theme="dark"] input[type="tel"] {
-    background: #12241a; color: #e8f0ea; border-color: #2b4234;
+  html[data-theme="dark"] input[type="text"], html[data-theme="dark"] input[type="tel"], html[data-theme="dark"] select {
+    background-color: #12241a; color: #e8f0ea; border-color: #2b4234;
   }
+  html[data-theme="dark"] select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238fe0a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  }
+  html[data-theme="dark"] input[type="text"]:focus, html[data-theme="dark"] input[type="tel"]:focus, html[data-theme="dark"] select:focus {
+    background-color: #16281d; border-color: #17A24A; box-shadow: 0 0 0 3px rgba(23, 162, 74, .26);
+  }
+  html[data-theme="dark"] .service-note { background-color: #2a2010; border-color: #5a4520; color: #f0cf94; }
   html[data-theme="dark"] .btn-secondary { background: #12241a; color: #8fe0a8; border-color: #2b4234; }
   html[data-theme="dark"] .btn-primary { background: #17A24A; color: #04200e; }
   html[data-theme="dark"] .terms-scroll { background: #101f16; border-color: #2b4234; }
@@ -261,6 +291,15 @@
         <p class="msg" id="termsMsg" hidden></p>
       </div>
       <p class="hint" id="termsHint" hidden>انزل لآخر الشروط عشان تقدر تعلّم على «قرأت الشروط».</p>
+    </div>
+
+    <div class="field" id="serviceField">
+      <label class="field-label" for="service">الخدمة</label>
+      <select id="service" name="service">
+        <option value="أوبر إكس" selected>أوبر إكس</option>
+        <option value="أوبر كومفورت">أوبر كومفورت</option>
+      </select>
+      <p class="service-note" id="serviceNote" hidden>في حالة اختيار أوبر كومفورت برجاء التأكد من وجود رسالة بداخل البرنامج أولاً، وذلك لإتاحة الخدمة، غير ذلك لا يوجد قيمة لخدمة كومفورت بدون رسالة</p>
     </div>
 
     <label class="check is-locked" id="checkWrap">
@@ -327,6 +366,9 @@
   var nameEl = document.getElementById('name');
   var phoneEl = document.getElementById('phone');
   var carEl = document.getElementById('car');
+  var serviceEl = document.getElementById('service');
+  var serviceNote = document.getElementById('serviceNote');
+  var SERVICE_COMFORT = 'أوبر كومفورت';
   var termsBtn = document.getElementById('termsBtn');
   var termsBox = document.getElementById('termsBox');
   var termsScroll = document.getElementById('termsScroll');
@@ -363,6 +405,14 @@
     submitBtn.disabled = sending || !termsCheck.checked;
     checkWrap.classList.toggle('is-locked', termsCheck.disabled);
   }
+
+  // ملاحظة الكومفورت بتظهر بس لما يختار أوبر كومفورت.
+  function syncServiceNote() {
+    serviceNote.hidden = serviceEl.value !== SERVICE_COMFORT;
+  }
+
+  serviceEl.addEventListener('change', syncServiceNote);
+  syncServiceNote();
 
   function setAckAllowed(allowed) {
     if (allowed) {
@@ -589,6 +639,7 @@
         name: data.name,
         phone: data.phone,
         car: data.car,
+        service: data.service,
         termsAccepted: 'true',
         feeAccepted: 'true',
         iframe: '1'
@@ -617,6 +668,7 @@
       name: data.name,
       phone: data.phone,
       car: data.car,
+      service: data.service,
       termsAccepted: true,
       feeAccepted: true
     };
@@ -648,7 +700,7 @@
     if (!car) { showError('اكتب رقم السيارة.'); carEl.focus(); return; }
     if (!termsCheck.checked) { showError('لازم تعلّم على «قرأت الشروط» الأول.'); return; }
 
-    openFeeModal({ name: name, phone: phone, car: car });
+    openFeeModal({ name: name, phone: phone, car: car, service: serviceEl.value });
   });
 
   updateSubmit();
