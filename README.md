@@ -1,124 +1,150 @@
 # نموذج تسجيل العملاء — UberX Intake Form
 
-> **الريبو ده نسخة للتحكم في الإصدارات، مش مصدر الحقيقة.**
-> اللي بيشتغل فعلاً قدام الناس هو مشروع Apps Script المنشور، والشيت المرتبط بيه.
-> أي تعديل هنا مش هيبان في الفورم الحقيقي غير لما تعمله push بـ clasp وتنشر نسخة جديدة.
-> والعكس كمان: لو حد عدّل في محرر Apps Script أو في الشيت، الريبو هنا مش هيعرف لوحده.
+فورم تسجيل عميل لفحص عربيات UberX. تلات حتت:
 
-> **This repository is a copy kept for version control, not the source of truth.**
-> What actually runs is the deployed Apps Script project and the spreadsheet it is bound to.
-> Editing a file here changes nothing until you push it with clasp and deploy a new version.
-> And the other way round: edits made in the Apps Script editor or in the sheet are not reflected here on their own.
+1. **صفحة الفورم** — صفحة ثابتة على GitHub Pages، دي اللي بتتبعت للناس.
+2. **الـ API** — مشروع Apps Script منشور كـ web app، بيرجّع الشروط وبيستقبل التسجيلات.
+3. **الشيت** — شيت Google Sheets، فيه تاب «البيانات» (التسجيلات) وتاب «الشروط» (نصوص الشروط).
+
+> الريبو ده هو مكان الكود (version control). البيانات نفسها عايشة في الشيت، والشروط عايشة في تاب «الشروط». أي تعديل في الشيت بيظهر في الفورم على طول من غير نشر، لأن الـ API بيقرا الشروط وقت الطلب.
+
+> This repo is where the code lives (version control). The data lives in the spreadsheet, and the terms live in the «الشروط» tab. Editing the sheet changes the live form with no redeploy, because the API reads the terms on every request.
 
 ---
 
-## 1. المشروع ده إيه — What this is
+## 1. الروابط — Live links
 
-فورم تسجيل عميل بسيط، صفحة واحدة على الموبايل:
+| إيه | الرابط |
+| --- | --- |
+| الفورم (اللي يتبعت للناس) | `PAGES_URL` |
+| الـ API (Apps Script web app) | https://script.google.com/macros/s/AKfycbzBwDyooRAsO-MI-iB4eRYBPw5GB1xQGdEPHcfYho04JtWbmhdO4WUDr71q0kqGWTvw/exec |
+| Deployment ID | `AKfycbzBwDyooRAsO-MI-iB4eRYBPw5GB1xQGdEPHcfYho04JtWbmhdO4WUDr71q0kqGWTvw` |
+| مشروع Apps Script | https://script.google.com/u/0/home/projects/1qopUC_xK_YgvaYOffD22i27wCfXGu9aBwWxX_kb52WjcRtPO27XFYWcM/edit |
+| الشيت | https://docs.google.com/spreadsheets/d/1by38wExHsbwtd7Lv7wBhGmsrrrT8OS16hL7tr7xTUIk/edit |
+| الريبو | https://github.com/SaadahmedFood/uberx-intake-form |
 
-1. العميل يكتب **الاسم**، **رقم التليفون**، **رقم السيارة**.
-2. يدوس **«اقرأ الشروط»** فتفتح الشروط في صندوق بيسكرول.
-3. لازم ينزل لآخر الشروط لحد ما يعلّم على **«قرأت الشروط»**، ولو رجع لفوق تاني العلامة بتتشال والزرار بيتقفل.
-4. يدوس **«إرسال البيانات»** فيظهر إقرار **رسوم الفحص**، ولازم يدوس **«موافق»**.
-5. البيانات تتكتب سطر جديد في تاب **«البيانات»** جوه الشيت.
+الـ API شغال بنسخة منشورة تنفيذها باسم `saadahmedroo@gmail.com`، والوصول ليها **أي شخص**. ده مطلوب عشان الصفحة الثابتة تقدر تناديها من الدومين بتاع GitHub Pages.
 
-A single-page mobile form. The visitor enters name, phone and vehicle number, opens the terms and has to scroll to the bottom before the acknowledgement checkbox unlocks (scrolling back up locks it again), then confirms a fee consent dialog before the row is written to the «البيانات» tab.
+---
 
-### الملفات — Files
+## 2. الملفات — Files
 
 | ملف | إيه ده |
 | --- | --- |
-| `Code.gs` | السيرفر: بيقدّم الصفحة، بيقرا الشروط من الشيت، وبيحفظ السطر |
-| `Index.html` | الواجهة: الفورم، صندوق الشروط، علامة القراءة، وإقرار الرسوم |
-| `appsscript.json` | مانيفست المشروع (المنطقة الزمنية، صلاحيات الويب أب) |
-| `.clasp.json.example` | مثال لإعدادات clasp — انسخه لـ `.clasp.json` |
+| `docs/index.html` | صفحة الفورم اللي على GitHub Pages (HTML + CSS + JS في ملف واحد، مفيش build ولا framework) |
+| `Code.gs` | الـ API + صفحة Apps Script القديمة |
+| `Index.html` | صفحة Apps Script (اللي بتفتح من `/exec` من غير باراميتر) — سايبينها زي ما هي |
+| `appsscript.json` | مانيفست المشروع (المنطقة الزمنية، إعدادات الويب أب) |
+| `.clasp.json.example` | مثال إعدادات clasp — انسخه لـ `.clasp.json` |
+| `.claspignore` | بيمنع clasp إنه يرفع `docs/` وباقي ملفات الريبو للمشروع |
+| `.gitignore` | بيمنع `.clasp.json` إنه يتعمله commit |
 
 ---
 
-## 2. الشيت — The spreadsheet
-
-<https://docs.google.com/spreadsheets/d/1by38wExHsbwtd7Lv7wBhGmsrrrT8OS16hL7tr7xTUIk/edit>
+## 3. الشيت — The spreadsheet
 
 | تاب | المحتوى |
 | --- | --- |
-| `البيانات` | سطور التسجيل: الاسم، رقم التليفون، رقم السيارة، قرأت الشروط، وقت التسجيل، موافقة رسوم الفحص |
+| `البيانات` | الاسم، رقم التليفون، رقم السيارة، قرأت الشروط، وقت التسجيل، موافقة رسوم الفحص |
 | `الشروط` | نصوص الشروط اللي الفورم بيقراها وقت الطلب |
 
-السطور بتتكتب بالترتيب ده، والقيم الثابتة اللي السيرفر بيكتبها بنفسه هي `نعم` في عمود «قرأت الشروط» و `نعم` في عمود «موافقة رسوم الفحص»، والوقت بيتكتب بمنطقة المشروع الزمنية.
-
-**مهم:** عمود «وقت التسجيل» بياخد المنطقة الزمنية من إعدادات مشروع Apps Script (`Session.getScriptTimeZone`)، فلازم إعدادات المشروع تكون **Africa/Cairo**، وإلا الوقت هيتكتب غلط.
+- عمود «قرأت الشروط» و«موافقة رسوم الفحص» بيتكتب فيهم `نعم` من السيرفر نفسه، مش من الصفحة.
+- «وقت التسجيل» بياخد المنطقة الزمنية من إعدادات مشروع Apps Script (`Session.getScriptTimeZone`)، فلازم إعدادات المشروع تكون **Africa/Cairo**.
+- التابات محمية بكلمة صاحب الحساب بس.
 
 ---
 
-## 3. الشروط بتتقري من الشيت وقت الطلب — Terms are read from the sheet at request time
+## 4. الشروط بتتقري من الشيت وقت الطلب
 
-الفورم **مش** بياخد الشروط من نسخة محفوظة جوه الكود. دالة `getTerms()` بتفتح تاب **«الشروط»** جوه نفس الشيت في كل مرة الصفحة بتطلب الشروط، وبتقرا أول 9 أعمدة (A:I) لحد آخر سطر مشغول.
+`getTerms()` بتفتح تاب **«الشروط»** جوه نفس الشيت في كل طلب، وتقرا أول 9 أعمدة (A:I):
 
-طريقة القراءة:
-
-- أي خلية في العمود **A** بتبدأ بـ `#` بتعتبر **عنوان مجموعة** جديدة (العلامة `#` بتتشال من العنوان).
-- العمود **C** هو علامة السطر (مثلاً ❌ أو ✅)، وبيتعرض جنب النص.
-- الأعمدة **D:I** بتتجمع في سطر واحد، والخلايا الفاضية بتتخطى، وبين كل خلية والتانية ` — `.
+- أي خلية في العمود **A** بتبدأ بـ `#` = عنوان مجموعة جديدة (العلامة بتتشال من العنوان).
+- العمود **C** = علامة السطر (❌ / ✅) وبتتعرض جنب النص.
+- الأعمدة **D:I** بتتجمع في سطر واحد، الخلايا الفاضية بتتخطى، وبين كل خلية والتانية ` — `.
 - السطور اللي مفيهاش اسم ولا نص بتتخطى.
 
-يعني: **تعديل الشروط في تاب «الشروط» بيظهر في الفورم على طول، من غير أي نشر جديد.** ولو التاب فاضي أو حصل خطأ في القراءة، الفورم بيعرض رسالة إن الشروط مش متاحة وبيفضل مقفول، ومحدش يقدر يبعت.
+يعني تعديل الشروط في التاب بيظهر في الفورم على طول، من غير نشر جديد. لو التاب فاضي أو حصل خطأ، الفورم بيعرض إن الشروط مش متاحة والعلامة بتفضل مقفولة، ومحدش يقدر يبعت.
 
-الثوابت في أول `Code.gs`:
-
-- `TERMS_SHEET_ID` — معرّف الشيت اللي فيه تاب الشروط (حالياً نفس شيت التسجيل).
-- `TERMS_TAB` — اسم تاب الشروط (`الشروط`).
-- `SHEET_NAME` — اسم تاب البيانات (`البيانات`).
-- `TERMS_IMAGE_ID` — **اختياري**، فاضي حالياً. لو حبيت تعرض صورة فوق الشروط، حط معرّف صورة من Drive، وهتتحول لـ data URL وبتوصل للصفحة مع الشروط. مش مطلوب.
-
-Terms are read live from the «الشروط» tab on every request, so editing that tab changes the live form with no redeploy. Rows whose first cell starts with `#` are group headings; column C is the per-line mark; columns D:I are joined with ` — `.
+الثوابت في أول `Code.gs`: `TERMS_SHEET_ID`، `TERMS_TAB`، `SHEET_NAME`، و`TERMS_IMAGE_ID` (اختياري، فاضي: لو حبيت تعرض صورة فوق الشروط حط معرّف صورة من Drive).
 
 ---
 
-## 4. خطوة الموافقة — The consent step
+## 5. الـ API
 
-قبل الحفظ فيه خطوتين لازم يعديهم العميل:
+### الشروط
 
-1. **قرأت الشروط** — علامة الاختيار مقفولة لحد ما يوصل لآخر صندوق الشروط، وبتتقفل تاني لو رجع لفوق.
-2. **إقرار رسوم الفحص** — نافذة بتظهر بعد «إرسال البيانات»، فيها نص الرسوم، وزرار **«موافق»** وزرار **«إلغاء»**. لو دوس إلغاء، مفيش حاجة بتتحفظ.
+```
+GET /exec?action=terms            → JSON
+GET /exec?action=terms&callback=f → JSONP
+GET /exec?action=ping             → {"ok":true,"api":"v1"}
+```
 
-الحفظ نفسه (`saveSubmission`) بيرفض أي طلب مش جاي من الواجهة بالموافقتين، وبيرجع خطأ لو:
+الرد:
 
-- أي حقل من التلاتة فاضي،
-- `termsAccepted` مش `true`،
-- `feeAccepted` مش `true`،
-- أي نص أطول من الحد (الاسم 100 حرف، التليفون 30، السيارة 60).
+```json
+{ "ok": true, "api": "v1", "groups": [ { "title": "…", "lines": [ { "label": "…", "mark": "✅", "text": "…" } ] } ], "image": null }
+```
 
-فالموافقة مش شكل في الواجهة بس، السيرفر بيفرضها.
+### التسجيل
 
-The acknowledgement unlocks only at the bottom of the terms box, and the fee dialog must be confirmed. `saveSubmission` rejects any request where either flag is not `true`, so the gate is enforced server-side, not just in the page.
+```
+POST /exec
+Content-Type: text/plain;charset=utf-8
+{ "name": "…", "phone": "…", "car": "…", "termsAccepted": true, "feeAccepted": true }
+```
+
+الرد: `{"ok":true,"api":"v1","time":"2026/12/16 03:20:00"}` أو `{"ok":false,"reason":"…"}`.
+
+الأسباب الممكنة: `missing_fields`، `terms_not_accepted`، `fee_not_accepted`، `too_long`، `busy`، `save_failed`.
+
+التحقق كله على السيرفر: التلات حقول مطلوبة، والاسم ≤ 100 حرف، والتليفون ≤ 30، والسيارة ≤ 60، ولازم `termsAccepted` و`feeAccepted` يكونوا `true` بالحرف. أي طلب ناقص موافقة بيترفض ومفيش سطر بيتكتب.
+
+### ليه فيه JSONP و iframe؟
+
+Apps Script web apps مش بيبعتوا هيدرز CORS، فالمتصفح مش مضمون إنه يقرا رد `fetch` من دومين تاني. عشان كده الصفحة بتستخدم:
+
+- **JSONP** لقراءة الشروط (سكريبت بيتحمّل من `/exec?action=terms&callback=…`).
+- **POST بسيط** (`text/plain`، من غير preflight) للتسجيل. لو المتصفح قرا الرد، خلاص.
+- **فورم مخفي في iframe** كخطة بديلة: نفس الـ POST بالـ form-encoded ومعاه `iframe=1`، والسيرفر بيرجّع صفحة صغيرة بتبعت النتيجة بـ `postMessage` للأب.
+
+الاتنين بيوصلوا لنفس `submit_()` على السيرفر، فالحفظ والتحقق واحد.
 
 ---
 
-## 5. النشر — Deployment
+## 6. خطوة الموافقة
 
-**معلومات النشر الحالية (منسوخة من المشروع الشغال):**
+1. **«اقرأ الشروط»** بتفتح الشروط في صندوق بيسكرول.
+2. العلامة على **«قرأت الشروط»** مقفولة لحد ما يوصل لآخر الشروط، وبتتقفل وتتفرّغ لو رجع لفوق.
+3. **«إرسال البيانات»** بيفتح إقرار **رسوم الفحص**: «موافق» أو «إلغاء». الإلغاء معناها مفيش إرسال.
 
-- Web app URL (الرابط اللي بيتبعت للناس):
-  <https://script.google.com/macros/s/AKfycbzBwDyooRAsO-MI-iB4eRYBPw5GB1xQGdEPHcfYho04JtWbmhdO4WUDr71q0kqGWTvw/exec>
-- Deployment ID: `AKfycbzBwDyooRAsO-MI-iB4eRYBPw5GB1xQGdEPHcfYho04JtWbmhdO4WUDr71q0kqGWTvw`
-- مشروع Apps Script: <https://script.google.com/u/0/home/projects/1qopUC_xK_YgvaYOffD22i27wCfXGu9aBwWxX_kb52WjcRtPO27XFYWcM/edit>
-- النسخة المنشورة: **3**، بتاريخ 16/12/2026 02:58
-- التنفيذ باسم: `saadahmedroo@gmail.com` (Execute as: Me)
-- الوصول: **أي شخص** (Anyone / ANYONE_ANONYMOUS)
+الموافقة متفرضة على السيرفر كمان، مش في الصفحة بس.
 
-### بعد أي تعديل — خطوات إعادة النشر من المتصفح
+---
 
-1. افتح مشروع Apps Script من الرابط فوق.
-2. عدّل اللي إنت عايزه في `Code.gs` أو `Index.html`، واضغط **Save** (Ctrl+S).
+## 7. النشر
+
+### الصفحة (GitHub Pages)
+
+الإعداد مرة واحدة: **Settings ▸ Pages ▸ Source: Deploy from a branch ▸ Branch: `main` / folder: `/docs` ▸ Save**.
+
+بعد كده أي commit على `main` في `docs/` بينشر لوحده في خلال دقيقة تقريباً.
+
+> Pages محتاجة الريبو يكون **public** على حساب مجاني. الريبو ده فيه كود الفورم وعنوان الـ API ومعرّف الشيت، ومفيش فيه أي بيانات عملاء ولا كلمات سر. الشيت نفسه مقفول على صاحب الحساب.
+
+### الـ API (Apps Script)
+
+من المتصفح:
+
+1. افتح مشروع Apps Script.
+2. عدّل `Code.gs` أو `Index.html`، واضغط **Save**.
 3. **Deploy ▸ Manage deployments**.
-4. على نفس الـ deployment الشغال، اضغط أيقونة القلم (**Edit**).
-5. في خانة **Version** اختار **New version**، واكتب وصف قصير للتغيير.
-6. اضغط **Deploy**.
-7. افتح رابط الـ `/exec` وجرّب: الشروط بتظهر، العلامة بتفتح في الآخر، والسطر بيتسجل.
+4. على نفس الـ deployment الشغال، اضغط القلم (**Edit**).
+5. **Version: New version**، واكتب وصف قصير.
+6. **Deploy**.
 
-**مهم جداً:** عدّل الـ deployment الموجود ومتعملش **New deployment**. الـ New deployment بيطلع **رابط جديد**، والناس اللي معاها الرابط القديم هتفضل على النسخة القديمة.
+**مهم:** عدّل نفس الـ deployment. لو عملت **New deployment** هتطلع **رابط جديد**، والصفحة الثابتة هتفضل على الرابط القديم.
 
-### Redeploy with clasp instead (من التيرمنال)
+### بـ clasp
 
 ```bash
 npm install -g @google/clasp
@@ -126,29 +152,18 @@ clasp login
 
 cp .clasp.json.example .clasp.json     # أول مرة بس
 clasp pull                             # يجيب الملفات الحقيقية من المشروع
-# عدّل اللي إنت عايزه، وبعدين:
+# عدّل، وبعدين:
 clasp push
 clasp deploy --deploymentId AKfycbzBwDyooRAsO-MI-iB4eRYBPw5GB1xQGdEPHcfYho04JtWbmhdO4WUDr71q0kqGWTvw --description "وصف التغيير"
 ```
 
-- `clasp deploy --deploymentId ...` بيعمل نسخة جديدة على **نفس** الرابط. من غير `--deploymentId` هيتعمل deployment جديد برابط جديد.
-- `clasp pull` بيستبدل الملفات اللي عندك في المجلد بملفات المشروع الحقيقي، فلو عندك تعديل مش متعمله push، اعمله commit الأول.
-- أول مرة في مجلد الريبو، الأنضف إنك تعمل `clasp pull` قبل أي `clasp push`، عشان تاخد `appsscript.json` الحقيقي من المشروع. المانيفست اللي في الريبو ده مبني على إعدادات النشر المعروفة، ولو اختلف عن الحقيقي في حاجة (زي الصلاحيات) فالـ push ممكن يغيّرها.
-- `.clasp.json` فيه معرّف المشروع، ومتضاف في `.gitignore` عشان ميتعملوش commit.
-
-### Using clasp instead of the browser editor
-
-1. `npm install -g @google/clasp` once, then `clasp login`.
-2. Copy `.clasp.json.example` to `.clasp.json` (it holds the script ID; it is git-ignored).
-3. `clasp pull` first, so the real `appsscript.json` replaces the reconstructed one here.
-4. Edit locally, commit, then `clasp push`.
-5. `clasp deploy --deploymentId <id>` to keep the same `/exec` URL.
+- `clasp push` بيرفع ملفات المشروع بس؛ `.claspignore` بيمنع `docs/` والملفات التانية.
+- `clasp deploy --deploymentId …` بيعمل نسخة جديدة على **نفس** الرابط. من غير `--deploymentId` هيتعمل deployment جديد برابط جديد.
+- `clasp pull` بيستبدل الملفات اللي عندك بملفات المشروع، فاعمل commit الأول.
+- أول مرة: `clasp pull` قبل أي `clasp push` عشان تاخد `appsscript.json` الحقيقي. المانيفست اللي في الريبو مبني على إعدادات النشر المعروفة.
 
 ---
 
-## 6. حاجات لازم تعرفها — Things to know
+## 8. لو الرابط غيّر نفسه على الموبايل
 
-- **مفيش زرار رفع صور** في الفورم، وده مقصود.
-- الشروط نص مش صورة. لو حبيت صورة كمان، املا `TERMS_IMAGE_ID`.
-- أي حد عنده الرابط يقدر يفتح الفورم (الوصول: أي شخص)، فالشيت نفسه هو اللي مقفول: مش مسموح لحد غير صاحب الحساب.
-- الريبو ده متولد من نسخة المشروع المنشورة (version 3). لو المشروع الحقيقي اتغيّر بعد كده، اعمل `clasp pull` قبل أي تعديل هنا.
+بعض المتصفحات بتحوّل `/macros/s/…/exec` لـ `/macros/u/1/s/…/exec` لو الجهاز مسجل بحساب Google تاني. المسار ده بيرجّع «عذرًا، يتعذر فتح الملف في الوقت الحالي». الحل: امسح جزء `/u/1/` من الرابط، أو افتحه في تاب خاص. الصفحة اللي على Pages مش بتواجه المشكلة دي.

@@ -1,0 +1,7 @@
+# ملفات مش جزء من مشروع Apps Script
+# GitHub Pages files and repo docs stay out of clasp push
+docs/**
+README.md
+.gitignore
+.claspignore
+.clasp.json.example

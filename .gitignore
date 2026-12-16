@@ -1,0 +1,8 @@
+# clasp keeps the project's script ID in here; it does not belong in git
+.clasp.json
+
+# clasp / editor leftovers
+.clasp.json.bak
+node_modules/
+*.log
+.DS_Store
