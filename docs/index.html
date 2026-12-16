@@ -199,7 +199,16 @@
 
   /* ===== dark mode ===== */
   /* RTL: flex-start is the visual right edge, so the toggle sits top-right */
-  .brand-top { display: flex; justify-content: flex-start; margin: 0 0 4px; }
+  .brand-top { display: flex; align-items: center; justify-content: space-between; margin: 0 0 4px; }
+  .lang-toggle {
+    height: 40px; min-width: 54px; padding: 0 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: inherit; font-size: 14px; font-weight: 700; letter-spacing: .3px;
+    border-radius: 999px; background: #fff; color: #0F6B31;
+    border: 1px solid #bfe3cc; cursor: pointer;
+    box-shadow: 0 1px 4px rgba(6, 32, 15, .12);
+  }
+  .lang-toggle:active { transform: scale(.96); }
   .theme-toggle {
     width: 40px; height: 40px; padding: 0; line-height: 1;
     display: inline-flex; align-items: center; justify-content: center;
@@ -220,7 +229,8 @@
   html[data-theme="dark"] .brand-sep { background: #2b4234; }
   html[data-theme="dark"] .brand-lockup { background: #12241a; border-color: #2b4234; }
   html[data-theme="dark"] .logo-uber { filter: invert(1) brightness(1.6); }
-  html[data-theme="dark"] .theme-toggle { background: #16281d; color: #8fe0a8; border-color: #2b4234; box-shadow: none; }
+  html[data-theme="dark"] .theme-toggle,
+  html[data-theme="dark"] .lang-toggle { background: #16281d; color: #8fe0a8; border-color: #2b4234; box-shadow: none; }
   html[data-theme="dark"] .field-label { color: #a8bdb0; }
   html[data-theme="dark"] input[type="text"], html[data-theme="dark"] input[type="tel"], html[data-theme="dark"] select {
     background-color: #12241a; color: #e8f0ea; border-color: #2b4234;
@@ -231,6 +241,11 @@
   html[data-theme="dark"] input[type="text"]:focus, html[data-theme="dark"] input[type="tel"]:focus, html[data-theme="dark"] select:focus {
     background-color: #16281d; border-color: #17A24A; box-shadow: 0 0 0 3px rgba(23, 162, 74, .26);
   }
+  html[dir="ltr"] select { background-position: right 14px center; padding-left: 14px; padding-right: 44px; }
+  .service-note-en { display: block; margin-bottom: 6px; }
+  #serviceNoteAr { display: block; text-align: right; }
+  .terms-lang { font-size: 13px; color: #6a7180; margin: 0 2px 8px; }
+  html[data-theme="dark"] .terms-lang { color: #9fb3a6; }
   html[data-theme="dark"] .service-note { background-color: #2a2010; border-color: #5a4520; color: #f0cf94; }
   html[data-theme="dark"] .btn-secondary { background: #12241a; color: #8fe0a8; border-color: #2b4234; }
   html[data-theme="dark"] .btn-primary { background: #17A24A; color: #04200e; }
@@ -256,35 +271,37 @@
         <svg class="ic-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.7 13.2a8.6 8.6 0 1 1-9.9-9.9 6.9 6.9 0 0 0 9.9 9.9z"/></svg>
         <svg class="ic-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.1" fill="currentColor"/><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></g></svg>
       </button>
+      <button id="langToggle" class="lang-toggle" type="button" aria-label="التبديل إلى الإنجليزية">EN</button>
     </div>
     <div class="brand-lockup">
       <img class="logo-nacita" src="img/nacita-logo.svg" alt="Nacita Mobility">
       <span class="brand-sep"></span>
       <img class="logo-uber" src="img/uber.svg" alt="Uber">
     </div>
-    <h1>صفحة تسجيل فحص ناسيتا</h1>
+    <h1 id="brandTitle">صفحة تسجيل فحص ناسيتا</h1>
     <p class="brand-sub">Comfort · UberX</p>
   </header>
 
   <form id="form" novalidate>
     <div class="field">
-      <label class="field-label" for="name">الاسم</label>
+      <label class="field-label" for="name" id="lblName">الاسم</label>
       <input id="name" type="text" name="name" autocomplete="name" enterkeyhint="next">
     </div>
 
     <div class="field">
-      <label class="field-label" for="phone">رقم التليفون</label>
+      <label class="field-label" for="phone" id="lblPhone">رقم التليفون</label>
       <input id="phone" type="tel" name="phone" inputmode="tel" autocomplete="tel" enterkeyhint="next">
     </div>
 
     <div class="field">
-      <label class="field-label" for="car">رقم السيارة</label>
+      <label class="field-label" for="car" id="lblCar">رقم السيارة</label>
       <input id="car" type="text" name="car" enterkeyhint="done">
     </div>
 
     <button type="button" class="btn btn-secondary" id="termsBtn">اقرأ الشروط</button>
 
     <div class="terms" id="termsBox" hidden>
+      <p class="terms-lang" id="termsLang" hidden></p>
       <div class="terms-scroll" id="termsScroll">
         <img id="termsImg" alt="صورة الشروط" hidden>
         <div id="termsText"></div>
@@ -294,17 +311,17 @@
     </div>
 
     <div class="field" id="serviceField">
-      <label class="field-label" for="service">الخدمة</label>
+      <label class="field-label" for="service" id="lblService">الخدمة</label>
       <select id="service" name="service">
-        <option value="أوبر إكس" selected>أوبر إكس</option>
-        <option value="أوبر كومفورت">أوبر كومفورت</option>
+        <option value="أوبر إكس" id="optUberX" selected>أوبر إكس</option>
+        <option value="أوبر كومفورت" id="optComfort">أوبر كومفورت</option>
       </select>
-      <p class="service-note" id="serviceNote" hidden>في حالة اختيار أوبر كومفورت برجاء التأكد من وجود رسالة بداخل البرنامج أولاً، وذلك لإتاحة الخدمة، غير ذلك لا يوجد قيمة لخدمة كومفورت بدون رسالة</p>
+      <p class="service-note" id="serviceNote" hidden><span class="service-note-en" id="serviceNoteEn" hidden></span><span id="serviceNoteAr" dir="rtl">في حالة اختيار أوبر كومفورت برجاء التأكد من وجود رسالة بداخل البرنامج أولاً، وذلك لإتاحة الخدمة، غير ذلك لا يوجد قيمة لخدمة كومفورت بدون رسالة</span></p>
     </div>
 
     <label class="check is-locked" id="checkWrap">
       <input type="checkbox" id="termsCheck" disabled>
-      <span>قرأت الشروط</span>
+      <span id="checkLabel">قرأت الشروط</span>
     </label>
 
     <button type="submit" class="btn btn-primary" id="submitBtn" disabled>إرسال البيانات</button>
@@ -312,18 +329,18 @@
   </form>
 
   <div class="done" id="done" hidden>
-    <h2>تم تسجيل بياناتك</h2>
-    <p>شكراً لك، وصلتنا البيانات.</p>
+    <h2 id="doneTitle">تم تسجيل بياناتك</h2>
+    <p id="doneText">شكراً لك، وصلتنا البيانات.</p>
   </div>
 </main>
 
 <div class="modal" id="feeModal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="feeTitle">
     <h2 id="feeTitle">إقرار بسداد رسوم الفحص</h2>
-    <p>بالمتابعة، توافق على سداد رسوم خدمة الفحص.</p>
-    <p>الرسوم مستحقة ولا تُرد، سواء قُبلت السيارة أو رُفضت.</p>
-    <p>نتيجة الفحص سارية لمدة 14 يوماً من تاريخ الفحص، وبعد انتهاء المدة يلزم إجراء فحص جديد.</p>
-    <p>بالضغط على «موافق» تُسجَّل موافقتك على ما ورد أعلاه.</p>
+    <p id="feeP1">بالمتابعة، توافق على سداد رسوم خدمة الفحص.</p>
+    <p id="feeP2">الرسوم مستحقة ولا تُرد، سواء قُبلت السيارة أو رُفضت.</p>
+    <p id="feeP3">نتيجة الفحص سارية لمدة 14 يوماً من تاريخ الفحص، وبعد انتهاء المدة يلزم إجراء فحص جديد.</p>
+    <p id="feeP4">بالضغط على «موافق» تُسجَّل موافقتك على ما ورد أعلاه.</p>
     <div class="modal-actions">
       <button type="button" class="btn btn-primary" id="feeAgree">موافق</button>
       <button type="button" class="btn btn-secondary" id="feeCancel">إلغاء</button>
@@ -338,6 +355,143 @@
   // عنوان الـ Apps Script web app (نفس الـ deployment الشغال).
   var API = 'https://script.google.com/macros/s/AKfycbzBwDyooRAsO-MI-iB4eRYBPw5GB1xQGdEPHcfYho04JtWbmhdO4WUDr71q0kqGWTvw/exec';
 
+  // ===== language: Arabic / English =====
+  var LANG_KEY = 'uberx-lang';
+  var LANG = 'ar';
+
+  var COPY = {
+    ar: {
+      docTitle: 'تسجيل العملاء',
+      h1: 'صفحة تسجيل فحص ناسيتا',
+      lblName: 'الاسم', lblPhone: 'رقم التليفون', lblCar: 'رقم السيارة', lblService: 'الخدمة',
+      optX: 'أوبر إكس', optC: 'أوبر كومفورت',
+      termsRead: 'اقرأ الشروط', termsHide: 'إخفاء الشروط',
+      termsImgAlt: 'صورة الشروط',
+      termsHint: 'انزل لآخر الشروط عشان تقدر تعلّم على «قرأت الشروط».',
+      termsLang: 'الشروط مكتوبة بالعربي.',
+      termsLoading: 'جارٍ تحميل الشروط…',
+      termsFail: 'تعذّر تحميل الشروط. جرّب تحديث الصفحة أو جرّب تاني بعد شوية.',
+      noteEn: '',
+      check: 'قرأت الشروط',
+      submit: 'إرسال البيانات', sending: 'جارٍ الإرسال…',
+      doneTitle: 'تم تسجيل بياناتك', doneText: 'شكراً لك، وصلتنا البيانات.',
+      feeTitle: 'إقرار بسداد رسوم الفحص',
+      feeP1: 'بالمتابعة، توافق على سداد رسوم خدمة الفحص.',
+      feeP2: 'الرسوم مستحقة ولا تُرد، سواء قُبلت السيارة أو رُفضت.',
+      feeP3: 'نتيجة الفحص سارية لمدة 14 يوماً من تاريخ الفحص، وبعد انتهاء المدة يلزم إجراء فحص جديد.',
+      feeP4: 'بالضغط على «موافق» تُسجَّل موافقتك على ما ورد أعلاه.',
+      feeAgree: 'موافق', feeCancel: 'إلغاء',
+      errName: 'اكتب الاسم.', errPhone: 'اكتب رقم التليفون.', errCar: 'اكتب رقم السيارة.',
+      errCheck: 'لازم تعلّم على «قرأت الشروط» الأول.',
+      errNotSent: 'لم يتم إرسال البيانات.', errFail: 'ماحصلش إرسال. جرّب تاني.',
+      themeDark: 'التبديل إلى الوضع الليلي', themeLight: 'التبديل إلى الوضع الفاتح',
+      langBtn: 'EN', langAria: 'التبديل إلى الإنجليزية'
+    },
+    en: {
+      docTitle: 'Customer registration',
+      h1: 'Nacita inspection registration',
+      lblName: 'Name', lblPhone: 'Phone number', lblCar: 'Car plate number', lblService: 'Service',
+      optX: 'UberX', optC: 'Uber Comfort',
+      termsRead: 'Read the terms', termsHide: 'Hide the terms',
+      termsImgAlt: 'Terms image',
+      termsHint: 'Scroll to the end of the terms to tick "I have read the terms".',
+      termsLang: 'The terms are written in Arabic.',
+      termsLoading: 'Loading the terms…',
+      termsFail: 'Could not load the terms. Refresh the page or try again in a moment.',
+      noteEn: 'Comfort is only available when there is already a message in the app. His wording:',
+      check: 'I have read the terms',
+      submit: 'Submit', sending: 'Sending…',
+      doneTitle: 'Your details are saved', doneText: 'Thank you, we received your details.',
+      feeTitle: 'Inspection fee declaration',
+      feeP1: 'By continuing, you agree to pay the inspection service fee.',
+      feeP2: 'The fee is due and is not refunded, whether the car is accepted or rejected.',
+      feeP3: 'The inspection result is valid for 14 days from the inspection date. After that a new inspection is required.',
+      feeP4: 'Pressing "Agree" records your agreement to the above.',
+      feeAgree: 'Agree', feeCancel: 'Cancel',
+      errName: 'Enter your name.', errPhone: 'Enter your phone number.', errCar: 'Enter the car plate number.',
+      errCheck: 'Tick "I have read the terms" first.',
+      errNotSent: 'The details were not sent.', errFail: 'Sending failed. Try again.',
+      themeDark: 'Switch to dark mode', themeLight: 'Switch to light mode',
+      langBtn: 'عربي', langAria: 'Switch to Arabic'
+    }
+  };
+
+  function t(key) {
+    var table = COPY[LANG] || COPY.ar;
+    return table[key] || COPY.ar[key] || '';
+  }
+
+  function byId(id) { return document.getElementById(id); }
+
+  function setText(id, value) {
+    var el = byId(id);
+    if (el && typeof value === 'string') el.textContent = value;
+  }
+
+  var langBtn = byId('langToggle');
+
+  function applyLang(mode) {
+    LANG = mode === 'en' ? 'en' : 'ar';
+    var html = document.documentElement;
+    html.lang = LANG;
+    html.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+    document.title = t('docTitle');
+
+    setText('brandTitle', t('h1'));
+    setText('lblName', t('lblName'));
+    setText('lblPhone', t('lblPhone'));
+    setText('lblCar', t('lblCar'));
+    setText('lblService', t('lblService'));
+    setText('optUberX', t('optX'));
+    setText('optComfort', t('optC'));
+    setText('checkLabel', t('check'));
+    setText('doneTitle', t('doneTitle'));
+    setText('doneText', t('doneText'));
+    setText('feeTitle', t('feeTitle'));
+    setText('feeP1', t('feeP1'));
+    setText('feeP2', t('feeP2'));
+    setText('feeP3', t('feeP3'));
+    setText('feeP4', t('feeP4'));
+    setText('feeAgree', t('feeAgree'));
+    setText('feeCancel', t('feeCancel'));
+    setText('termsHint', t('termsHint'));
+    setText('termsLang', t('termsLang'));
+    setText('serviceNoteEn', t('noteEn'));
+
+    var termsImgEl = byId('termsImg');
+    if (termsImgEl) termsImgEl.alt = t('termsImgAlt');
+
+    byId('termsLang').hidden = LANG === 'ar';
+    byId('serviceNoteEn').hidden = LANG === 'ar' || !t('noteEn');
+
+    langBtn.textContent = t('langBtn');
+    langBtn.setAttribute('aria-label', t('langAria'));
+
+    var box = byId('termsBox');
+    byId('termsBtn').textContent = box && !box.hidden ? t('termsHide') : t('termsRead');
+    if (byId('submitBtn').textContent !== t('sending')) byId('submitBtn').textContent = t('submit');
+
+    if (currentErrorKey) {
+      byId('formError').textContent = t(currentErrorKey);
+      byId('formError').hidden = false;
+    }
+    if (termsMsgKey && !byId('termsMsg').hidden) {
+      byId('termsMsg').textContent = t(termsMsgKey);
+    }
+
+    applyTheme(html.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+    syncServiceNote();
+  }
+
+  var savedLang = 'ar';
+  try { savedLang = localStorage.getItem(LANG_KEY) || 'ar'; } catch (e) { savedLang = 'ar'; }
+
+  langBtn.addEventListener('click', function () {
+    var next = LANG === 'ar' ? 'en' : 'ar';
+    applyLang(next);
+    try { localStorage.setItem(LANG_KEY, next); } catch (e) {}
+  });
+
   // ===== dark / light mode =====
   var THEME_KEY = 'uberx-theme';
   var themeBtn = document.getElementById('themeToggle');
@@ -345,10 +499,10 @@
   function applyTheme(mode) {
     if (mode === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
-      themeBtn.setAttribute('aria-label', 'التبديل إلى الوضع الفاتح');
+      themeBtn.setAttribute('aria-label', t('themeLight'));
     } else {
       document.documentElement.removeAttribute('data-theme');
-      themeBtn.setAttribute('aria-label', 'التبديل إلى الوضع الليلي');
+      themeBtn.setAttribute('aria-label', t('themeDark'));
     }
   }
 
@@ -391,12 +545,16 @@
   var sending = false;
   var pending = null;
 
-  function showError(text) {
-    formError.textContent = text;
+  var currentErrorKey = '';
+
+  function showError(key) {
+    currentErrorKey = key;
+    formError.textContent = t(key);
     formError.hidden = false;
   }
 
   function clearError() {
+    currentErrorKey = '';
     formError.textContent = '';
     formError.hidden = true;
   }
@@ -490,8 +648,11 @@
     }
   }
 
-  function failTerms(text) {
-    termsMsg.textContent = text;
+  var termsMsgKey = '';
+
+  function failTerms(key) {
+    termsMsgKey = key;
+    termsMsg.textContent = t(key);
     termsMsg.hidden = false;
     termsHint.hidden = true;
     setAckAllowed(false);
@@ -501,7 +662,8 @@
   function loadTerms() {
     if (termsLoaded || termsLoading) return;
     termsLoading = true;
-    termsMsg.textContent = 'جارٍ تحميل الشروط…';
+    termsMsgKey = 'termsLoading';
+    termsMsg.textContent = t('termsLoading');
     termsMsg.hidden = false;
 
     var done = false;
@@ -515,7 +677,7 @@
       termsLoading = false;
       window.__uberxTerms = null;
       if (!ok) {
-        failTerms('تعذّر تحميل الشروط. جرّب تحديث الصفحة أو جرّب تاني بعد شوية.');
+        failTerms('termsFail');
       }
     }
 
@@ -523,6 +685,7 @@
       if (!res || !res.ok) { finish(false); return; }
       renderTerms(res);
       termsMsg.hidden = true;
+      termsMsgKey = '';
       termsLoaded = true;
       termsHint.hidden = false;
       termsScroll.scrollTop = 0;
@@ -538,7 +701,7 @@
   termsBtn.addEventListener('click', function () {
     var opening = termsBox.hidden;
     termsBox.hidden = !opening;
-    termsBtn.textContent = opening ? 'إخفاء الشروط' : 'اقرأ الشروط';
+    termsBtn.textContent = opening ? t('termsHide') : t('termsRead');
     if (!opening) return;
     loadTerms();
     if (termsLoaded) checkEnd();
@@ -581,9 +744,9 @@
 
   function failed() {
     sending = false;
-    submitBtn.textContent = 'إرسال البيانات';
+    submitBtn.textContent = t('submit');
     updateSubmit();
-    showError('ماحصلش إرسال. جرّب تاني.');
+    showError('errFail');
   }
 
   // الطريقة الأولى: POST بسيط (text/plain) من غير preflight.
@@ -661,7 +824,7 @@
     if (!pending || sending) return;
     var data = pending;
     sending = true;
-    submitBtn.textContent = 'جارٍ الإرسال…';
+    submitBtn.textContent = t('sending');
     updateSubmit();
 
     var payload = {
@@ -683,7 +846,7 @@
 
   feeCancel.addEventListener('click', function () {
     closeFeeModal();
-    showError('لم يتم إرسال البيانات.');
+    showError('errNotSent');
   });
 
   form.addEventListener('submit', function (e) {
@@ -695,14 +858,15 @@
     var phone = phoneEl.value.trim();
     var car = carEl.value.trim();
 
-    if (!name) { showError('اكتب الاسم.'); nameEl.focus(); return; }
-    if (!phone) { showError('اكتب رقم التليفون.'); phoneEl.focus(); return; }
-    if (!car) { showError('اكتب رقم السيارة.'); carEl.focus(); return; }
-    if (!termsCheck.checked) { showError('لازم تعلّم على «قرأت الشروط» الأول.'); return; }
+    if (!name) { showError('errName'); nameEl.focus(); return; }
+    if (!phone) { showError('errPhone'); phoneEl.focus(); return; }
+    if (!car) { showError('errCar'); carEl.focus(); return; }
+    if (!termsCheck.checked) { showError('errCheck'); return; }
 
     openFeeModal({ name: name, phone: phone, car: car, service: serviceEl.value });
   });
 
+  applyLang(savedLang);
   updateSubmit();
 })();
 </script>
