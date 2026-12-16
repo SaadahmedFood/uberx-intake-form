@@ -234,8 +234,16 @@
         <p class="brand-sub">Comfort · UberX</p>
       </header>
 
+      <!-- شاشة الصيانة: بتظهر بدل الفورم لو التسجيل مقفول من تاب الإعدادات -->
+      <div id="maintScreen" class="py-10 px-4 text-center my-auto animate-fade-in" hidden>
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-center mb-4">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5l-9.6 9.6a2.8 2.8 0 0 1-4-4l9.6-9.6z"/></svg>
+        </div>
+        <p id="maintMsg" class="text-lg font-bold text-slate-800 dark:text-slate-100 leading-relaxed m-0"></p>
+      </div>
+
       <!-- نموذج التسجيل -->
-      <form id="form" novalidate class="space-y-4">
+      <form id="form" novalidate class="space-y-4" hidden>
         
         <!-- حقل الاسم -->
         <div>
@@ -458,6 +466,56 @@
   (function () {
     // عنوان الـ Apps Script web app (نفس الـ deployment الشغال).
     var API = 'https://script.google.com/macros/s/AKfycbzBwDyooRAsO-MI-iB4eRYBPw5GB1xQGdEPHcfYho04JtWbmhdO4WUDr71q0kqGWTvw/exec';
+
+    // ===== فتح / غلق التسجيل من تاب الإعدادات =====
+    // بنسأل السيرفر في كل تحميل، مفيش نسخة محفوظة.
+    var statusDone = false;
+
+    function showForm() {
+      var f = document.getElementById('form');
+      if (f) f.hidden = false;
+    }
+
+    function showMaintenance(message) {
+      var box = document.getElementById('maintScreen');
+      var msg = document.getElementById('maintMsg');
+      if (msg) msg.textContent = message;
+      if (box) box.hidden = false;
+      var f = document.getElementById('form');
+      if (f) f.hidden = true;
+    }
+
+    function loadStatus() {
+      var timer = setTimeout(function () {
+        if (statusDone) return;
+        statusDone = true;
+        showForm(); // لو ماعرفناش نسأل، منقفلش الفورم على الناس
+      }, 6000);
+
+      window.__uberxStatus = function (res) {
+        if (statusDone) return;
+        statusDone = true;
+        clearTimeout(timer);
+        window.__uberxStatus = null;
+        if (res && res.ok && res.open === false) {
+          showMaintenance(res.message || 'التسجيل تحت الصيانة حاليًا، جرّب تاني بعد شوية');
+        } else {
+          showForm();
+        }
+      };
+
+      var script = document.createElement('script');
+      script.onerror = function () {
+        if (statusDone) return;
+        statusDone = true;
+        clearTimeout(timer);
+        showForm();
+      };
+      script.src = API + '?action=status&callback=__uberxStatus&_=' + Date.now();
+      document.body.appendChild(script);
+    }
+
+    loadStatus();
 
     // ===== language: Arabic / English =====
     var LANG_KEY = 'uberx-lang';
@@ -883,6 +941,12 @@
         return res.json();
       }).then(function (json) {
         if (json && json.ok) { succeeded(); return true; }
+        if (json && json.reason === 'closed') {
+          sending = false;
+          closeFeeModal();
+          showMaintenance(json.message || 'التسجيل تحت الصيانة حاليًا، جرّب تاني بعد شوية');
+          return true;
+        }
         failed();
         return true;
       }).catch(function () {
@@ -903,7 +967,9 @@
           }
           if (!payload) return;
           cleanup();
-          if (payload.ok) { succeeded(); } else { failed(); }
+          if (payload.ok) { succeeded(); }
+        else if (payload.reason === 'closed') { sending = false; closeFeeModal(); showMaintenance(payload.message || 'التسجيل تحت الصيانة حاليًا، جرّب تاني بعد شوية'); }
+        else { failed(); }
           resolve(true);
         }
 
