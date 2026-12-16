@@ -295,7 +295,12 @@
 
     <div class="field">
       <label class="field-label" for="car" id="lblCar">رقم السيارة</label>
-      <input id="car" type="text" name="car" enterkeyhint="done">
+      <input id="car" type="text" name="car" enterkeyhint="next">
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="odometer" id="lblOdometer">قراءة العداد (كم)</label>
+      <input id="odometer" type="text" name="odometer" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="9">
     </div>
 
     <button type="button" class="btn btn-secondary" id="termsBtn">اقرأ الشروط</button>
@@ -363,7 +368,7 @@
     ar: {
       docTitle: 'تسجيل العملاء',
       h1: 'صفحة تسجيل فحص ناسيتا',
-      lblName: 'الاسم', lblPhone: 'رقم التليفون', lblCar: 'رقم السيارة', lblService: 'الخدمة',
+      lblName: 'الاسم', lblPhone: 'رقم التليفون', lblCar: 'رقم السيارة', lblOdometer: 'قراءة العداد (كم)', lblService: 'الخدمة',
       optX: 'أوبر إكس', optC: 'أوبر كومفورت',
       termsRead: 'اقرأ الشروط', termsHide: 'إخفاء الشروط',
       termsImgAlt: 'صورة الشروط',
@@ -390,7 +395,7 @@
     en: {
       docTitle: 'Customer registration',
       h1: 'Nacita inspection registration',
-      lblName: 'Name', lblPhone: 'Phone number', lblCar: 'Car plate number', lblService: 'Service',
+      lblName: 'Name', lblPhone: 'Phone number', lblCar: 'Car plate number', lblOdometer: 'Odometer reading (km)', lblService: 'Service',
       optX: 'UberX', optC: 'Uber Comfort',
       termsRead: 'Read the terms', termsHide: 'Hide the terms',
       termsImgAlt: 'Terms image',
@@ -441,6 +446,7 @@
     setText('lblName', t('lblName'));
     setText('lblPhone', t('lblPhone'));
     setText('lblCar', t('lblCar'));
+    setText('lblOdometer', t('lblOdometer'));
     setText('lblService', t('lblService'));
     setText('optUberX', t('optX'));
     setText('optComfort', t('optC'));
@@ -520,6 +526,7 @@
   var nameEl = document.getElementById('name');
   var phoneEl = document.getElementById('phone');
   var carEl = document.getElementById('car');
+  var odometerEl = document.getElementById('odometer');
   var serviceEl = document.getElementById('service');
   var serviceNote = document.getElementById('serviceNote');
   var SERVICE_COMFORT = 'أوبر كومفورت';
@@ -568,6 +575,12 @@
   function syncServiceNote() {
     serviceNote.hidden = serviceEl.value !== SERVICE_COMFORT;
   }
+
+  // العداد أرقام بس، والفاضي مسموح.
+  odometerEl.addEventListener('input', function () {
+    var digits = odometerEl.value.replace(/[^0-9]/g, '');
+    if (digits !== odometerEl.value) odometerEl.value = digits;
+  });
 
   serviceEl.addEventListener('change', syncServiceNote);
   syncServiceNote();
@@ -802,6 +815,7 @@
         name: data.name,
         phone: data.phone,
         car: data.car,
+        odometer: data.odometer,
         service: data.service,
         termsAccepted: 'true',
         feeAccepted: 'true',
@@ -831,6 +845,7 @@
       name: data.name,
       phone: data.phone,
       car: data.car,
+      odometer: data.odometer,
       service: data.service,
       termsAccepted: true,
       feeAccepted: true
@@ -857,13 +872,14 @@
     var name = nameEl.value.trim();
     var phone = phoneEl.value.trim();
     var car = carEl.value.trim();
+    var odometer = odometerEl.value.replace(/[^0-9]/g, '');
 
     if (!name) { showError('errName'); nameEl.focus(); return; }
     if (!phone) { showError('errPhone'); phoneEl.focus(); return; }
     if (!car) { showError('errCar'); carEl.focus(); return; }
     if (!termsCheck.checked) { showError('errCheck'); return; }
 
-    openFeeModal({ name: name, phone: phone, car: car, service: serviceEl.value });
+    openFeeModal({ name: name, phone: phone, car: car, odometer: odometer, service: serviceEl.value });
   });
 
   applyLang(savedLang);
