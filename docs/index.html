@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل العملاء</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, "Noto Naskh Arabic", "Arial", sans-serif;
+    background: #f4f5f7;
+    color: #16181d;
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-text-size-adjust: 100%;
+  }
+  .card {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 20px 18px 32px;
+    min-height: 100vh;
+  }
+  h1 { font-size: 20px; margin: 2px 0 18px; font-weight: 700; }
+
+  .field { margin-bottom: 16px; }
+  .field-label { display: block; margin: 0 0 6px; font-size: 15px; color: #3d434f; }
+  input[type="text"], input[type="tel"] {
+    width: 100%;
+    padding: 13px 12px;
+    font-size: 17px;
+    font-family: inherit;
+    color: #16181d;
+    background: #fff;
+    border: 1px solid #c9ced8;
+    border-radius: 10px;
+  }
+  input[type="text"]:focus, input[type="tel"]:focus {
+    outline: 2px solid #1a6ee0;
+    outline-offset: 1px;
+    border-color: #1a6ee0;
+  }
+
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 14px 16px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn-secondary { background: #eef2f9; color: #1a3c6e; border-color: #cfd9ea; }
+  .btn-primary { background: #1a6ee0; color: #fff; margin-top: 6px; }
+
+  .terms { margin: 14px 0 6px; }
+  .terms-scroll {
+    height: 62vh;
+    max-height: 480px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #dfe3ea;
+    border-radius: 12px;
+    background: #f7f8fa;
+    padding: 4px 4px 10px;
+    scroll-behavior: smooth;
+  }
+  .terms-scroll img { display: block; width: 100%; height: auto; border-radius: 10px; }
+
+  .term-group {
+    background: #fff;
+    border: 1px solid #e6e9f0;
+    border-radius: 12px;
+    margin: 10px 6px;
+    padding: 14px 14px 4px;
+  }
+  .term-group h3 {
+    font-size: 16.5px;
+    margin: 0 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eef0f5;
+    color: #10325c;
+    font-weight: 700;
+  }
+  .term-line {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: #262b33;
+  }
+  .term-mark { flex: 0 0 auto; font-size: 15px; line-height: 1.6; }
+  .term-body { flex: 1 1 auto; min-width: 0; }
+  .term-label { font-weight: 700; color: #16181d; }
+  .term-label + .term-text::before { content: " — "; color: #8b919d; }
+  .term-text { color: #333941; }
+
+  .hint { font-size: 14px; color: #6a7180; margin: 8px 2px 0; }
+  .msg { font-size: 15px; color: #4a5160; margin: 14px 10px; }
+
+  .check { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; font-size: 17px; }
+  .check input { width: 22px; height: 22px; margin: 0; }
+  .check.is-locked span { color: #8a909c; }
+
+  .error { color: #b3261e; font-size: 15px; margin: 10px 0 0; }
+
+  .done { padding-top: 48px; text-align: center; }
+  .done h2 { font-size: 20px; margin: 0 0 8px; }
+  .done p { color: #4a5160; margin: 0; }
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 22, 32, .45);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-card {
+    width: 100%;
+    max-width: 480px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px 18px 18px;
+    box-shadow: 0 12px 40px rgba(16, 22, 32, .22);
+  }
+  .modal-card h2 {
+    font-size: 18px;
+    margin: 0 0 12px;
+    color: #10325c;
+  }
+  .modal-card p {
+    font-size: 16px;
+    line-height: 1.85;
+    color: #262b33;
+    margin: 0 0 12px;
+  }
+  .modal-card p:last-of-type { margin-bottom: 18px; }
+  .modal-actions { display: flex; flex-direction: column; gap: 10px; }
+  .modal-actions .btn { margin: 0; }
+
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>تسجيل العميل</h1>
+
+  <form id="form" novalidate>
+    <div class="field">
+      <label class="field-label" for="name">الاسم</label>
+      <input id="name" type="text" name="name" autocomplete="name" enterkeyhint="next">
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="phone">رقم التليفون</label>
+      <input id="phone" type="tel" name="phone" inputmode="tel" autocomplete="tel" enterkeyhint="next">
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="car">رقم السيارة</label>
+      <input id="car" type="text" name="car" enterkeyhint="done">
+    </div>
+
+    <button type="button" class="btn btn-secondary" id="termsBtn">اقرأ الشروط</button>
+
+    <div class="terms" id="termsBox" hidden>
+      <div class="terms-scroll" id="termsScroll">
+        <img id="termsImg" alt="صورة الشروط" hidden>
+        <div id="termsText"></div>
+        <p class="msg" id="termsMsg" hidden></p>
+      </div>
+      <p class="hint" id="termsHint" hidden>انزل لآخر الشروط عشان تقدر تعلّم على «قرأت الشروط».</p>
+    </div>
+
+    <label class="check is-locked" id="checkWrap">
+      <input type="checkbox" id="termsCheck" disabled>
+      <span>قرأت الشروط</span>
+    </label>
+
+    <button type="submit" class="btn btn-primary" id="submitBtn" disabled>إرسال البيانات</button>
+    <p class="error" id="formError" hidden></p>
+  </form>
+
+  <div class="done" id="done" hidden>
+    <h2>تم تسجيل بياناتك</h2>
+    <p>شكراً لك، وصلتنا البيانات.</p>
+  </div>
+</main>
+
+<div class="modal" id="feeModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="feeTitle">
+    <h2 id="feeTitle">إقرار بسداد رسوم الفحص</h2>
+    <p>بالمتابعة، توافق على سداد رسوم خدمة الفحص.</p>
+    <p>الرسوم مستحقة ولا تُرد، سواء قُبلت السيارة أو رُفضت.</p>
+    <p>نتيجة الفحص سارية لمدة 14 يوماً من تاريخ الفحص، وبعد انتهاء المدة يلزم إجراء فحص جديد.</p>
+    <p>بالضغط على «موافق» تُسجَّل موافقتك على ما ورد أعلاه.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" id="feeAgree">موافق</button>
+      <button type="button" class="btn btn-secondary" id="feeCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<iframe id="bridge" name="uberx-bridge" hidden></iframe>
+
+<script>
+(function () {
+  // عنوان الـ Apps Script web app (نفس الـ deployment الشغال).
+  var API = 'https://script.google.com/macros/s/AKfycbzBwDyooRAsO-MI-iB4eRYBPw5GB1xQGdEPHcfYho04JtWbmhdO4WUDr71q0kqGWTvw/exec';
+
+  var form = document.getElementById('form');
+  var nameEl = document.getElementById('name');
+  var phoneEl = document.getElementById('phone');
+  var carEl = document.getElementById('car');
+  var termsBtn = document.getElementById('termsBtn');
+  var termsBox = document.getElementById('termsBox');
+  var termsScroll = document.getElementById('termsScroll');
+  var termsImg = document.getElementById('termsImg');
+  var termsText = document.getElementById('termsText');
+  var termsMsg = document.getElementById('termsMsg');
+  var termsHint = document.getElementById('termsHint');
+  var checkWrap = document.getElementById('checkWrap');
+  var termsCheck = document.getElementById('termsCheck');
+  var submitBtn = document.getElementById('submitBtn');
+  var formError = document.getElementById('formError');
+  var doneBox = document.getElementById('done');
+  var feeModal = document.getElementById('feeModal');
+  var feeAgree = document.getElementById('feeAgree');
+  var feeCancel = document.getElementById('feeCancel');
+  var bridge = document.getElementById('bridge');
+
+  var termsLoaded = false;
+  var termsLoading = false;
+  var sending = false;
+  var pending = null;
+
+  function showError(text) {
+    formError.textContent = text;
+    formError.hidden = false;
+  }
+
+  function clearError() {
+    formError.textContent = '';
+    formError.hidden = true;
+  }
+
+  function updateSubmit() {
+    submitBtn.disabled = sending || !termsCheck.checked;
+    checkWrap.classList.toggle('is-locked', termsCheck.disabled);
+  }
+
+  function setAckAllowed(allowed) {
+    if (allowed) {
+      termsCheck.disabled = false;
+      termsHint.hidden = true;
+    } else {
+      termsCheck.disabled = true;
+      termsCheck.checked = false;
+    }
+    updateSubmit();
+  }
+
+  function atBottom() {
+    var remaining = termsScroll.scrollHeight - termsScroll.scrollTop - termsScroll.clientHeight;
+    return remaining <= 12;
+  }
+
+  function checkEnd() {
+    if (!termsLoaded) return;
+    setAckAllowed(atBottom());
+  }
+
+  function renderTerms(res) {
+    termsText.innerHTML = '';
+
+    if (res && res.image) {
+      termsImg.src = res.image;
+      termsImg.hidden = false;
+    }
+
+    var groups = (res && res.groups) || [];
+    for (var i = 0; i < groups.length; i++) {
+      var group = groups[i];
+      var block = document.createElement('section');
+      block.className = 'term-group';
+
+      var heading = document.createElement('h3');
+      heading.textContent = group.title || '';
+      block.appendChild(heading);
+
+      var lines = group.lines || [];
+      for (var j = 0; j < lines.length; j++) {
+        var line = lines[j];
+        var row = document.createElement('div');
+        row.className = 'term-line';
+
+        if (line.mark) {
+          var mark = document.createElement('span');
+          mark.className = 'term-mark';
+          mark.textContent = line.mark;
+          row.appendChild(mark);
+        }
+
+        var body = document.createElement('div');
+        body.className = 'term-body';
+
+        if (line.label) {
+          var label = document.createElement('span');
+          label.className = 'term-label';
+          label.textContent = line.label;
+          body.appendChild(label);
+        }
+        if (line.text) {
+          var text = document.createElement('span');
+          text.className = 'term-text';
+          text.textContent = line.text;
+          body.appendChild(text);
+        }
+
+        row.appendChild(body);
+        block.appendChild(row);
+      }
+
+      termsText.appendChild(block);
+    }
+  }
+
+  function failTerms(text) {
+    termsMsg.textContent = text;
+    termsMsg.hidden = false;
+    termsHint.hidden = true;
+    setAckAllowed(false);
+  }
+
+  // الشروط بتيجي من الشيت عن طريق JSONP، لأن Apps Script مش بيبعت هيدرز CORS.
+  function loadTerms() {
+    if (termsLoaded || termsLoading) return;
+    termsLoading = true;
+    termsMsg.textContent = 'جارٍ تحميل الشروط…';
+    termsMsg.hidden = false;
+
+    var done = false;
+    var script = document.createElement('script');
+    var timer = setTimeout(function () { finish(false); }, 20000);
+
+    function finish(ok) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      termsLoading = false;
+      window.__uberxTerms = null;
+      if (!ok) {
+        failTerms('تعذّر تحميل الشروط. جرّب تحديث الصفحة أو جرّب تاني بعد شوية.');
+      }
+    }
+
+    window.__uberxTerms = function (res) {
+      if (!res || !res.ok) { finish(false); return; }
+      renderTerms(res);
+      termsMsg.hidden = true;
+      termsLoaded = true;
+      termsHint.hidden = false;
+      termsScroll.scrollTop = 0;
+      checkEnd();
+      finish(true);
+    };
+
+    script.onerror = function () { finish(false); };
+    script.src = API + '?action=terms&callback=__uberxTerms&_=' + Date.now();
+    document.body.appendChild(script);
+  }
+
+  termsBtn.addEventListener('click', function () {
+    var opening = termsBox.hidden;
+    termsBox.hidden = !opening;
+    termsBtn.textContent = opening ? 'إخفاء الشروط' : 'اقرأ الشروط';
+    if (!opening) return;
+    loadTerms();
+    if (termsLoaded) checkEnd();
+  });
+
+  var ticking = false;
+  termsScroll.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      ticking = false;
+      checkEnd();
+    });
+  }, { passive: true });
+
+  window.addEventListener('resize', checkEnd);
+
+  termsCheck.addEventListener('change', function () {
+    clearError();
+    updateSubmit();
+  });
+
+  function openFeeModal(data) {
+    pending = data;
+    feeModal.hidden = false;
+    feeAgree.focus();
+  }
+
+  function closeFeeModal() {
+    pending = null;
+    feeModal.hidden = true;
+  }
+
+  function succeeded() {
+    closeFeeModal();
+    form.hidden = true;
+    doneBox.hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  function failed() {
+    sending = false;
+    submitBtn.textContent = 'إرسال البيانات';
+    updateSubmit();
+    showError('ماحصلش إرسال. جرّب تاني.');
+  }
+
+  // الطريقة الأولى: POST بسيط (text/plain) من غير preflight.
+  function sendWithFetch(data) {
+    return fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data)
+    }).then(function (res) {
+      return res.json();
+    }).then(function (json) {
+      if (json && json.ok) { succeeded(); return true; }
+      failed();
+      return true;
+    }).catch(function () {
+      return false;
+    });
+  }
+
+  // الطريقة التانية: فورم مخفي جوّه iframe، والنتيجة بترجع بـ postMessage.
+  function sendWithIframe(data) {
+    return new Promise(function (resolve) {
+      var timer = setTimeout(function () { cleanup(); failed(); resolve(true); }, 25000);
+
+      function onMessage(ev) {
+        var d = ev.data;
+        if (!d || d.source !== 'uberx-intake') return;
+        var payload = d.payload;
+        if (typeof payload === 'string') {
+          try { payload = JSON.parse(payload); } catch (e) { payload = null; }
+        }
+        if (!payload) return;
+        cleanup();
+        if (payload.ok) { succeeded(); } else { failed(); }
+        resolve(true);
+      }
+
+      function cleanup() {
+        clearTimeout(timer);
+        window.removeEventListener('message', onMessage);
+        if (form2 && form2.parentNode) form2.parentNode.removeChild(form2);
+      }
+
+      window.addEventListener('message', onMessage);
+
+      var form2 = document.createElement('form');
+      form2.method = 'POST';
+      form2.action = API;
+      form2.target = 'uberx-bridge';
+      form2.style.display = 'none';
+
+      var fields = {
+        name: data.name,
+        phone: data.phone,
+        car: data.car,
+        termsAccepted: 'true',
+        feeAccepted: 'true',
+        iframe: '1'
+      };
+      for (var k in fields) {
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = k;
+        input.value = fields[k];
+        form2.appendChild(input);
+      }
+
+      document.body.appendChild(form2);
+      form2.submit();
+    });
+  }
+
+  function saveWithConsent() {
+    if (!pending || sending) return;
+    var data = pending;
+    sending = true;
+    submitBtn.textContent = 'جارٍ الإرسال…';
+    updateSubmit();
+
+    var payload = {
+      name: data.name,
+      phone: data.phone,
+      car: data.car,
+      termsAccepted: true,
+      feeAccepted: true
+    };
+
+    sendWithFetch(payload).then(function (handled) {
+      if (handled) return;
+      sendWithIframe(payload);
+    });
+  }
+
+  feeAgree.addEventListener('click', saveWithConsent);
+
+  feeCancel.addEventListener('click', function () {
+    closeFeeModal();
+    showError('لم يتم إرسال البيانات.');
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (sending) return;
+    clearError();
+
+    var name = nameEl.value.trim();
+    var phone = phoneEl.value.trim();
+    var car = carEl.value.trim();
+
+    if (!name) { showError('اكتب الاسم.'); nameEl.focus(); return; }
+    if (!phone) { showError('اكتب رقم التليفون.'); phoneEl.focus(); return; }
+    if (!car) { showError('اكتب رقم السيارة.'); carEl.focus(); return; }
+    if (!termsCheck.checked) { showError('لازم تعلّم على «قرأت الشروط» الأول.'); return; }
+
+    openFeeModal({ name: name, phone: phone, car: car });
+  });
+
+  updateSubmit();
+})();
+</script>
+</body>
+</html>
